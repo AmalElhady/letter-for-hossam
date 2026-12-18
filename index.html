@@ -4,6 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>جواب مخصوص لحسام</title>
+
+<!-- معاينة اللينك من بره (واتساب / تيك توك / فيسبوك) -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="جواب مخصوص لحسام 🤍" />
+<meta property="og:description" content="الجواب ده سر.. افتحه بالباسورد" />
+<meta property="og:image" content="https://AmalElhady.github.io/letter-for-hossam/preview.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://AmalElhady.github.io/letter-for-hossam/preview.jpg" />
+
 <style>
 * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
 body {
@@ -18,7 +27,7 @@ overflow-x: hidden;
 }
 .card {
 width: 100%;
-max-width: 420px;
+max-width: 430px;
 background: #fff;
 border-radius: 24px;
 padding: 28px 22px;
@@ -49,7 +58,8 @@ font-size: 16px;
 font-weight: 700;
 cursor: pointer;
 }
-.hint { color: #9d5c8b; font-size: 13px; min-height: 20px; margin-top: 8px; }
+.hint { color: #9d5c8b; font-size: 13.5px; min-height: 20px; margin-top: 10px; font-weight: 600; }
+.status-msg { color: #c0266d; font-size: 13px; min-height: 18px; margin-top: 6px; }
 .envelope {
 font-size: 74px;
 cursor: pointer;
@@ -59,7 +69,7 @@ margin: 16px 0;
 .envelope:hover { transform: scale(1.08); }
 .letter-text {
 white-space: pre-line;
-line-height: 1.9;
+line-height: 2;
 color: #3b2d3a;
 font-size: 15.5px;
 text-align: right;
@@ -67,25 +77,68 @@ background: #fdf7fb;
 padding: 18px;
 border-radius: 18px;
 margin: 16px 0;
+min-height: 140px;
 }
+.cursor::after {
+content: "|";
+display: inline-block;
+margin-right: 2px;
+color: #a855f7;
+animation: blink 0.85s infinite;
+}
+@keyframes blink {
+0%, 49% { opacity: 1; }
+50%, 100% { opacity: 0; }
+}
+
+/* صور Polaroid مايلة زي الفيديو */
 .polaroids {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 12px;
-margin-top: 14px;
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 16px;
+margin-top: 18px;
+padding-bottom: 8px;
+opacity: 0;
+transform: translateY(14px);
+transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.polaroids.show {
+opacity: 1;
+transform: translateY(0);
 }
 .polaroid {
+width: calc(50% - 12px);
+min-width: 145px;
 background: #fff;
-padding: 8px 8px 18px;
+padding: 8px 8px 20px;
 border-radius: 10px;
-box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+transform: rotate(var(--rot, -3deg));
+transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.polaroid:hover {
+transform: rotate(0deg) scale(1.03);
+box-shadow: 0 14px 28px rgba(120, 60, 110, 0.18);
+z-index: 3;
 }
 .polaroid img {
 width: 100%;
-height: 150px;
+height: 165px;
 object-fit: cover;
 border-radius: 6px;
+display: block;
 }
+
+.sender-box {
+font-weight: 700;
+color: #a855f7;
+margin-bottom: 10px;
+opacity: 0;
+transition: opacity 0.6s ease;
+}
+.sender-box.show { opacity: 1; }
+
 .heart {
 position: fixed;
 bottom: -20px;
@@ -109,6 +162,7 @@ to { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
 <input type="text" inputmode="numeric" id="passInput" placeholder="اكتب الباسورد" />
 <button onclick="checkPass()">افتح الجواب</button>
 <div class="hint" id="hintText"></div>
+<div class="status-msg" id="errorText"></div>
 </div>
 
 <!-- 2. شاشة الظرف -->
@@ -122,12 +176,9 @@ to { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
 <div class="card hidden" id="letterScreen">
 <h3 style="margin:0;color:#8b4b7a;">جواب مخصوص ليك 🤍</h3>
 <h2 style="margin:6px 0 12px;" id="recipientName">لـ حسام</h2>
-<div class="letter-text" id="messageBody"></div>
-<div style="font-weight:700;color:#a855f7;margin-bottom:10px;" id="senderName">من آمال</div>
-<div class="polaroids">
-<div class="polaroid"><img src="photo1.jpg" alt="صورة 1" /></div>
-<div class="polaroid"><img src="photo2.jpg" alt="صورة 2" /></div>
-</div>
+<div class="letter-text cursor" id="messageBody"></div>
+<div class="sender-box" id="senderName">من آمال</div>
+<div class="polaroids" id="polaroidsContainer"></div>
 </div>
 
 <script>
@@ -136,31 +187,78 @@ password: "2412025",
 hint: "تلميح: يوم خطوبتنا 💍",
 recipient: "حسام",
 sender: "من آمال",
-message: "كل سنة وإنت طيب يا أغلى حد في حياتي، ويارب دايمًا مبسوط ومرتاح."
+typingSpeed: 50,
+message:
+حسومتي ♥️ حبيبي كل سنة وانت طيب وبخير ودايما مع بعض .. انت مش عارف حبي ليك اد ايه .. انا بحبك اوي اوي اكتر م انت متخيل ونفسي دايما نكون مع بعض ونفسي تكون مرتاح وقلبك مرتاح وتحقق كل حاجه نفسك فيه .. عايزة اقولك اني مليش ف الدنيا دي كلها غيرك ولا هحب حد قدك .. ربنا يخليك ليا ولابننا او بنتنا وميحرمناش من بعض ابدا يا كوتي . بحبك اوي يا حسومتي ♥️🫂,
+photos: [
+{ src: "photo1.jpg", rot: "-4deg" },
+{ src: "photo2.jpg", rot: "4deg" },
+{ src: "photo3.jpg", rot: "-2.5deg" }
+ ]
 };
 
+document.getElementById("hintText").textContent = CONFIG.hint;
 document.getElementById("recipientName").textContent = "لـ " + CONFIG.recipient;
 document.getElementById("senderName").textContent = CONFIG.sender;
-document.getElementById("messageBody").textContent = CONFIG.message;
 
-let tries = 0;
+const gallery = document.getElementById("polaroidsContainer");
+CONFIG.photos.forEach((p, idx) => {
+const box = document.createElement("div");
+box.className = "polaroid";
+box.style.setProperty("--rot", p.rot || "0deg");
+const img = document.createElement("img");
+img.src = p.src;
+img.alt = "صورة " + (idx + 1);
+box.appendChild(img);
+gallery.appendChild(box);
+});
+
 function checkPass() {
 const rawVal = document.getElementById("passInput").value.trim();
 const digitsOnly = rawVal.replace(/\D/g, "");
+const errorEl = document.getElementById("errorText");
 
 if (rawVal === CONFIG.password || digitsOnly === CONFIG.password) {
+errorEl.textContent = "";
 document.getElementById("lockScreen").classList.add("hidden");
 document.getElementById("envelopeScreen").classList.remove("hidden");
 } else {
-tries++;
-document.getElementById("hintText").textContent =
-tries >= 2 ? CONFIG.hint : "الباسورد غلط، جرب تاني";
+errorEl.textContent = "الباسورد غلط، جرب تاني";
 }
+}
+
+let isTypingStarted = false;
+function typeWriter(text, el, speed, onDone) {
+let i = 0;
+el.textContent = "";
+function step() {
+if (i < text.length) {
+el.textContent += text.charAt(i);
+i++;
+const ch = text.charAt(i - 1);
+const pause = ch === "\n" ? speed * 5 : (ch === "،" || ch === "." ? speed * 3 : speed);
+setTimeout(step, pause);
+} else {
+el.classList.remove("cursor");
+if (onDone) onDone();
+}
+}
+step();
 }
 
 function openLetter() {
 document.getElementById("envelopeScreen").classList.add("hidden");
 document.getElementById("letterScreen").classList.remove("hidden");
+
+if (!isTypingStarted) {
+isTypingStarted = true;
+const msgEl = document.getElementById("messageBody");
+typeWriter(CONFIG.message, msgEl, CONFIG.typingSpeed, () => {
+document.getElementById("senderName").classList.add("show");
+gallery.classList.add("show");
+});
+}
+
 setInterval(() => {
 const h = document.createElement("div");
 h.className = "heart";
