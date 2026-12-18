@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>جواب مخصوص لحسام</title>
+<style>
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+body {
+margin: 0;
+min-height: 100vh;
+background: linear-gradient(180deg, #fff5f8 0%, #f6effb 100%);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+overflow-x: hidden;
+}
+.card {
+width: 100%;
+max-width: 420px;
+background: #fff;
+border-radius: 24px;
+padding: 28px 22px;
+box-shadow: 0 18px 45px rgba(120, 60, 110, 0.12);
+text-align: center;
+position: relative;
+z-index: 2;
+}
+.hidden { display: none; }
+input {
+width: 100%;
+padding: 13px 14px;
+border-radius: 14px;
+border: 1.5px solid #e7cfe0;
+font-size: 16px;
+text-align: center;
+margin: 14px 0 10px;
+outline: none;
+}
+button {
+width: 100%;
+padding: 13px;
+border: none;
+border-radius: 14px;
+background: linear-gradient(135deg, #ff7eb3, #c084fc);
+color: #fff;
+font-size: 16px;
+font-weight: 700;
+cursor: pointer;
+}
+.hint { color: #9d5c8b; font-size: 13px; min-height: 20px; margin-top: 8px; }
+.envelope {
+font-size: 74px;
+cursor: pointer;
+transition: transform 0.25s ease;
+margin: 16px 0;
+}
+.envelope:hover { transform: scale(1.08); }
+.letter-text {
+white-space: pre-line;
+line-height: 1.9;
+color: #3b2d3a;
+font-size: 15.5px;
+text-align: right;
+background: #fdf7fb;
+padding: 18px;
+border-radius: 18px;
+margin: 16px 0;
+}
+.polaroids {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-top: 14px;
+}
+.polaroid {
+background: #fff;
+padding: 8px 8px 18px;
+border-radius: 10px;
+box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+.polaroid img {
+width: 100%;
+height: 150px;
+object-fit: cover;
+border-radius: 6px;
+}
+.heart {
+position: fixed;
+bottom: -20px;
+font-size: 20px;
+animation: floatUp 5s linear forwards;
+pointer-events: none;
+opacity: 0.8;
+}
+@keyframes floatUp {
+to { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- 1. شاشة الباسورد -->
+<div class="card" id="lockScreen">
+<div style="font-size:48px;">🧸</div>
+<h2>استنى استنى! 🔒</h2>
+<p style="color:#6d596b;margin:4px 0 0;">الجواب ده سر.. اكتب الباسورد</p>
+<input type="text" inputmode="numeric" id="passInput" placeholder="اكتب الباسورد" />
+<button onclick="checkPass()">افتح الجواب</button>
+<div class="hint" id="hintText"></div>
+</div>
+
+<!-- 2. شاشة الظرف -->
+<div class="card hidden" id="envelopeScreen">
+<h2>شاطر يا حسام 🎉</h2>
+<div class="envelope" onclick="openLetter()">✉️</div>
+<p style="color:#6d596b;">دوس ع الجواب</p>
+</div>
+
+<!-- 3. شاشة الرسالة والصور -->
+<div class="card hidden" id="letterScreen">
+<h3 style="margin:0;color:#8b4b7a;">جواب مخصوص ليك 🤍</h3>
+<h2 style="margin:6px 0 12px;" id="recipientName">لـ حسام</h2>
+<div class="letter-text" id="messageBody"></div>
+<div style="font-weight:700;color:#a855f7;margin-bottom:10px;" id="senderName">من آمال</div>
+<div class="polaroids">
+<div class="polaroid"><img src="photo1.jpg" alt="صورة 1" /></div>
+<div class="polaroid"><img src="photo2.jpg" alt="صورة 2" /></div>
+</div>
+</div>
+
+<script>
+const CONFIG = {
+password: "2412025",
+hint: "تلميح: يوم خطوبتنا 💍",
+recipient: "حسام",
+sender: "من آمال",
+message: "كل سنة وإنت طيب يا أغلى حد في حياتي، ويارب دايمًا مبسوط ومرتاح."
+};
+
+document.getElementById("recipientName").textContent = "لـ " + CONFIG.recipient;
+document.getElementById("senderName").textContent = CONFIG.sender;
+document.getElementById("messageBody").textContent = CONFIG.message;
+
+let tries = 0;
+function checkPass() {
+const rawVal = document.getElementById("passInput").value.trim();
+const digitsOnly = rawVal.replace(/\D/g, "");
+
+if (rawVal === CONFIG.password || digitsOnly === CONFIG.password) {
+document.getElementById("lockScreen").classList.add("hidden");
+document.getElementById("envelopeScreen").classList.remove("hidden");
+} else {
+tries++;
+document.getElementById("hintText").textContent =
+tries >= 2 ? CONFIG.hint : "الباسورد غلط، جرب تاني";
+}
+}
+
+function openLetter() {
+document.getElementById("envelopeScreen").classList.add("hidden");
+document.getElementById("letterScreen").classList.remove("hidden");
+setInterval(() => {
+const h = document.createElement("div");
+h.className = "heart";
+h.textContent = Math.random() > 0.5 ? "🤍" : "🩷";
+h.style.left = Math.random() * 100 + "vw";
+document.body.appendChild(h);
+setTimeout(() => h.remove(), 5000);
+}, 450);
+}
+</script>
+</body>
+</html>
